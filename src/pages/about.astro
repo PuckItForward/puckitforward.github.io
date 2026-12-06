@@ -4,13 +4,17 @@
  * Edit the wording inside the clearly marked sections below.
  * Each section's content goes between its <AboutSection> tags. The section headings,
  * their order, and the About Us dropdown in the header come from aboutSections in
- * src/data/site.ts.
+ * src/data/site.ts. Only the headings show at first: pointing at a heading shows its
+ * section, and clicking it keeps the section open (see src/components/AboutSection.astro).
+ * The "Help Us Make Hockey Accessible!" call to action at the bottom is not one of those
+ * sections (it is not in the dropdown): edit its heading and button directly below.
  */
 import { Image } from "astro:assets";
 import logo from "../assets/brand/puckitforward-logo.jpg";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Button from "../components/Button.astro";
 import AboutSection from "../components/AboutSection.astro";
+import IconCard from "../components/IconCard.astro";
 ---
 
 <SiteLayout
@@ -46,30 +50,97 @@ import AboutSection from "../components/AboutSection.astro";
     </div>
   </section>
 
-  <!-- ============ WHO WE ARE ============ -->
-  <AboutSection id="who-we-are">
-    <!-- Content coming soon. -->
-  </AboutSection>
-
   <!-- ============ OUR STORY ============ -->
   <AboutSection id="our-story">
-    <!-- Content coming soon. -->
+    <div class="story">
+      <p>
+        PuckItForward began with a simple desire to give back to our community. Having grown up
+        playing hockey, we understood firsthand the financial barriers that prevent many young and
+        aspiring athletes from experiencing the sport we love.
+      </p>
+      <p>
+        What started with going door to door collecting hockey equipment quickly grew through
+        community outreach, local partnerships, and equipment drives. Our initial efforts resulted
+        in the successful collection and distribution of $65,000 worth of hockey equipment.
+      </p>
+      <p>
+        As our initiative gained momentum, media coverage from Mississauga News generated
+        widespread community support. This growing support, alongside new partnerships and
+        community initiatives, allowed us to expand our reach and distribute over $120,000 worth of
+        hockey equipment to date.
+      </p>
+      <p>
+        Today, we continue to expand our impact by establishing a network of high school chapters,
+        empowering student leaders to make hockey more accessible within their own communities.
+      </p>
+      <p>
+        From knocking on doors to making a large-scale impact, our mission remains unchanged:
+        ensuring financial circumstances never stand in the way of a young person's opportunity to
+        play hockey.
+      </p>
+    </div>
   </AboutSection>
 
   <!-- ============ HOW WE WORK ============ -->
+  <!-- Icons available: "gear-at-door", "puck-stack", "truck", "skate-tag", "schoolhouse"
+       (drawings in src/assets/icons/; add more in src/components/IconCard.astro). -->
   <AboutSection id="how-we-work">
-    <!-- Content coming soon. -->
+    <ul class="pillars" role="list">
+      <li>
+        <IconCard icon="gear-at-door" title="Equipment Collection">
+          We organize equipment drives and collect new and gently used hockey gear from members of
+          our community.
+        </IconCard>
+      </li>
+      <li>
+        <IconCard icon="puck-stack" title="Fundraising">
+          We organize fundraising initiatives to support programs that make hockey more financially
+          accessible.
+        </IconCard>
+      </li>
+      <li>
+        <IconCard icon="truck" title="Equipment Distribution">
+          We collaborate with established organizations to distribute donated equipment to
+          communities and youth in need.
+        </IconCard>
+      </li>
+      <li>
+        <IconCard icon="schoolhouse" title="School Chapters">
+          We empower students to establish chapters at their schools, lead local initiatives, and
+          expand our collective impact.
+        </IconCard>
+      </li>
+    </ul>
   </AboutSection>
 
   <!-- ============ OUR IMPACT ============ -->
+  <!-- Each line: the big number first, then the words under it. -->
   <AboutSection id="our-impact">
-    <!-- Content coming soon. -->
+    <ul class="stats" role="list">
+      <li class="stat card">
+        <span class="stat-value">$120,000</span> <span class="stat-label">worth of hockey equipment distributed</span>
+      </li>
+      <li class="stat card">
+        <span class="stat-value">2,500</span> <span class="stat-label">pieces of equipment</span>
+      </li>
+      <li class="stat card">
+        <span class="stat-value">200+</span> <span class="stat-label">hours dedicated to community service</span>
+      </li>
+    </ul>
   </AboutSection>
 
   <!-- ============ PARTNERSHIPS ============ -->
   <AboutSection id="partnerships">
     <!-- Content coming soon. -->
   </AboutSection>
+
+  <!-- ============ CALL TO ACTION (not in the About Us dropdown) ============ -->
+  <section class="band cta" aria-labelledby="cta-heading">
+    <div class="container cta-inner">
+      <h2 id="cta-heading">Help Us Make Hockey Accessible!</h2>
+      <Button href="/contact/" variant="primary">Contact Us</Button>
+    </div>
+  </section>
 </SiteLayout>
 
 <style>
@@ -103,6 +174,72 @@ import AboutSection from "../components/AboutSection.astro";
   .intro-logo {
     width: 320px;
     height: auto;
+  }
+
+  /* --- Our Story --- */
+  .story {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* --- How We Work: one card per row on phones, two across from tablets up --- */
+  .pillars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  /* --- Our Impact: the three numbers stack on phones and sit in a row from tablets up --- */
+  .stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Two classes, so the blue top edge wins over the plain .card border in global.css. */
+  .stats .stat {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-5);
+    border-top: 4px solid var(--blue-500);
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: var(--font-heading);
+    font-size: clamp(2.25rem, 1.5rem + 1.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .stat-label {
+    color: var(--charcoal);
+    text-wrap: balance;
+  }
+
+  /* --- Call to action --- */
+  .cta {
+    background: var(--blue-50);
+    border-top: 1px solid var(--border);
+  }
+
+  .cta-inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    text-align: center;
   }
 
   /* Dropdown links glide to their section instead of jumping

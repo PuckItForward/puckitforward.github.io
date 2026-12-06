@@ -1,0 +1,67 @@
+---
+/**
+ * A card with an icon, a heading and a short paragraph (the "How We Work" cards on
+ * the About Us page). Put the paragraph between the tags, as plain text:
+ *
+ *   <IconCard icon="truck" title="Equipment Distribution">We collaborate with…</IconCard>
+ *
+ * The icons are original drawings made for PuckItForward, saved in src/assets/icons/
+ * (48×48, charcoal outlines with brand-blue fills). To add one: put the .svg file in
+ * that folder, import it below, and add it to `icons` under a short name.
+ */
+import gearAtDoor from "../assets/icons/gear-at-door.svg";
+import puckStack from "../assets/icons/puck-stack.svg";
+import truck from "../assets/icons/truck.svg";
+import skateTag from "../assets/icons/skate-tag.svg";
+import schoolhouse from "../assets/icons/schoolhouse.svg";
+
+const icons = {
+  "gear-at-door": gearAtDoor,
+  "puck-stack": puckStack,
+  truck,
+  "skate-tag": skateTag,
+  schoolhouse,
+};
+
+interface Props {
+  /** Which icon to show: "gear-at-door", "puck-stack", "truck", "skate-tag" or "schoolhouse". */
+  icon: keyof typeof icons;
+  /** The card's heading. */
+  title: string;
+}
+
+const { icon, title } = Astro.props;
+const Icon = icons[icon];
+---
+
+<div class="icon-card card">
+  <span class="icon-card-icon" aria-hidden="true"><Icon width={48} height={48} /></span>
+  <h3 class="icon-card-title">{title}</h3>
+  <p><slot /></p>
+</div>
+
+<style>
+  .icon-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%; /* cards side by side stay the same height */
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .icon-card-icon {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--space-1);
+  }
+
+  .icon-card-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .icon-card-title {
+    font-size: var(--text-h3);
+  }
+</style>

@@ -3,6 +3,11 @@
  * One section of the About Us page. Its heading comes from `aboutSections` in
  * src/data/site.ts, the same list the About Us dropdown is built from, so the
  * heading and the dropdown link always match. Put the content between the tags.
+ *
+ * Only the heading shows at first. With a mouse, pointing at the heading shows the
+ * section's content until the pointer leaves the section; clicking the heading keeps it
+ * open (click again to close). On touch screens and with the keyboard, the heading opens
+ * and closes it. Following a dropdown link to the section (/about/#our-story) opens it too.
  */
 import { aboutSections } from "../data/site";
 
@@ -20,11 +25,201 @@ if (!section) {
 
 // Bands alternate grey and white, starting with grey under the white intro.
 const alt = index % 2 === 0;
+const contentId = `${id}-content`;
 ---
 
-<section id={id} class:list={["band", { "band-alt": alt }]} aria-labelledby={`${id}-heading`}>
+<section
+  id={id}
+  class:list={["band", "about-section", { "band-alt": alt }]}
+  aria-labelledby={`${id}-heading`}
+  data-about-section
+>
   <div class="container">
-    <h2 id={`${id}-heading`} class="section-heading">{section.title}</h2>
-    <slot />
+    <h2 id={`${id}-heading`} class="section-heading about-heading">
+      <button type="button" class="about-toggle" aria-expanded="false" aria-controls={contentId}>
+        {section.title}
+        <svg
+          class="about-chevron"
+          width="20"
+          height="20"
+          viewBox="0 0 12 12"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2.5 4.5 6 8l3.5-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </h2>
+    <div class="about-panel" id={contentId}>
+      <div class="about-panel-clip">
+        <div class="about-panel-body">
+          <slot />
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  // Opening About Us sections. Pointing at a heading with a mouse shows its section
+  // (data-hover); clicking the heading keeps it open (data-open). The CSS below does the rest.
+  const sections = document.querySelectorAll<HTMLElement>("[data-about-section]");
+
+  const setOpen = (section: HTMLElement, open: boolean) => {
+    section.toggleAttribute("data-open", open);
+    section.querySelector(".about-toggle")?.setAttribute("aria-expanded", String(open));
+  };
+
+  for (const section of sections) {
+    const toggle = section.querySelector<HTMLButtonElement>(".about-toggle");
+    const heading = section.querySelector<HTMLElement>(".about-heading");
+    if (!toggle || !heading) continue;
+
+    toggle.addEventListener("click", () => {
+      const open = !section.hasAttribute("data-open");
+      setOpen(section, open);
+      // Closed with the pointer still on it: shut now instead of when the pointer leaves.
+      section.toggleAttribute("data-hover-off", !open);
+    });
+
+    // Touch screens have no hover: a tap is a click, which opens or closes the section.
+    heading.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") section.setAttribute("data-hover", "");
+    });
+
+    section.addEventListener("pointerleave", () => {
+      section.removeAttribute("data-hover");
+      section.removeAttribute("data-hover-off");
+    });
+  }
+
+  /** Opens the section an address such as /about/#our-story points at, if there is one. */
+  const openTarget = (hash: string) => {
+    let id = "";
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = id ? document.getElementById(id) : null;
+    if (target?.hasAttribute("data-about-section")) setOpen(target, true);
+  };
+
+  openTarget(location.hash);
+  window.addEventListener("hashchange", () => openTarget(location.hash));
+
+  // A link to the section already in the address bar fires no hashchange, so catch the click too.
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest("a") : null;
+    if (link?.hash && link.pathname === location.pathname) openTarget(link.hash);
+  });
+</script>
+
+<style>
+  /* Tighter than other bands, since a closed section is just its heading. */
+  .about-section {
+    padding-block: clamp(var(--space-6), 4vw, var(--space-7));
+  }
+
+  .about-heading {
+    margin-bottom: 0;
+  }
+
+  .about-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .about-chevron {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--blue-700);
+    transition: transform 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .about-toggle:hover {
+      color: var(--blue-700);
+    }
+  }
+
+  /* Closed: the content takes no space and is hidden from screen readers and the Tab key.
+     After the pointer leaves, it waits a moment before closing, so a brief slip doesn't shut it. */
+  .about-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 300ms ease 250ms,
+      visibility 0s linear 550ms;
+  }
+
+  .about-panel-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .about-panel-body {
+    padding-top: var(--space-5);
+  }
+
+  /* Kept open with a click: opens at once. */
+  .about-section[data-open] .about-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 300ms ease,
+      visibility 0s;
+  }
+
+  /* Shown while pointed at: opens after a short pause, so moving the pointer across a
+     heading on the way somewhere else doesn't open it. */
+  .about-section[data-hover]:not([data-hover-off]) .about-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 300ms ease 150ms,
+      visibility 0s linear 150ms;
+  }
+
+  /* Closed with a click: shuts at once. */
+  .about-section[data-hover-off]:not([data-open]) .about-panel {
+    transition:
+      grid-template-rows 300ms ease,
+      visibility 0s linear 300ms;
+  }
+
+  .about-section[data-open] .about-chevron,
+  .about-section[data-hover]:not([data-hover-off]) .about-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Printed pages show every section. */
+  @media print {
+    .about-panel {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+
+    .about-chevron {
+      display: none;
+    }
+  }
+</style>

@@ -24,7 +24,6 @@ export interface AboutSection {
  * header is built from this list. Each section's content is written in src/pages/about.astro.
  */
 export const aboutSections: AboutSection[] = [
-  { title: "Who We Are", id: "who-we-are" },
   { title: "Our Story", id: "our-story" },
   { title: "How We Work", id: "how-we-work" },
   { title: "Our Impact", id: "our-impact" },
