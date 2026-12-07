@@ -1,7 +1,10 @@
 ---
-import "@fontsource-variable/inter";
-import "@fontsource/barlow-semi-condensed/600.css";
-import "@fontsource/barlow-semi-condensed/700.css";
+// Fonts (see the Type notes in src/styles/global.css): Big Shoulders for headings,
+// Atkinson Hyperlegible Next for everything else. Both are self-hosted.
+import "@fontsource-variable/big-shoulders/opsz.css";
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import headingFont from "@fontsource-variable/big-shoulders/files/big-shoulders-latin-opsz-normal.woff2?url";
+import bodyFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 
 import logo from "../assets/brand/puckitforward-logo.jpg";
@@ -31,6 +34,9 @@ const ogImage = Astro.site ? new URL(logo.src, Astro.site).href : undefined;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <!-- Start downloading both fonts right away, so text first appears in them. -->
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     {canonical && !noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}

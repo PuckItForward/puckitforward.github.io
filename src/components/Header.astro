@@ -157,9 +157,9 @@ const menuId = (label: string) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, 
 
   .brand-name {
     font-family: var(--font-heading);
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 0.005em;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
   }
 
   .nav-list {
@@ -319,9 +319,9 @@ const menuId = (label: string) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, 
     color: var(--blue-700);
   }
 
-  /* Below ~860px the logo and five links no longer fit side by side, so they
+  /* Below ~900px the logo and five links no longer fit side by side, so they
      stack; centre both so the stacked header stays balanced. */
-  @media (max-width: 54rem) {
+  @media (max-width: 56rem) {
     .header-inner {
       justify-content: center;
     }
