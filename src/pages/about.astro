@@ -4,17 +4,19 @@
  * Edit the wording inside the clearly marked sections below.
  * Each section's content goes between its <AboutSection> tags. The section headings,
  * their order, and the About Us dropdown in the header come from aboutSections in
- * src/data/site.ts. Only the headings show at first: pointing at a heading shows its
- * section, and clicking it keeps the section open (see src/components/AboutSection.astro).
+ * src/data/site.ts.
  * The "Help Us Make Hockey Accessible!" call to action at the bottom is not one of those
  * sections (it is not in the dropdown): edit its heading and button directly below.
  */
 import { Image } from "astro:assets";
 import logo from "../assets/brand/puckitforward-logo.jpg";
+import streetsvilleLogo from "../assets/brand/streetsville-arena-logo.png";
+import h4yLogo from "../assets/brand/partner-logo.jpg";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Button from "../components/Button.astro";
 import AboutSection from "../components/AboutSection.astro";
 import IconCard from "../components/IconCard.astro";
+import PartnerCard from "../components/PartnerCard.astro";
 ---
 
 <SiteLayout
@@ -130,8 +132,22 @@ import IconCard from "../components/IconCard.astro";
   </AboutSection>
 
   <!-- ============ PARTNERSHIPS ============ -->
+  <!-- One <li> per partner: logo, name, then two sentences between the tags. -->
   <AboutSection id="partnerships">
-    <!-- Content coming soon. -->
+    <ul class="partners" role="list">
+      <li>
+        <PartnerCard logo={streetsvilleLogo} name="Streetsville Arena">
+          We held our fundraisers and collected donated hockey equipment at Streetsville Arena at the Vic Johnston Community Centre. Working with the arena helped
+          us build awareness for our cause and jumpstart our events.
+        </PartnerCard>
+      </li>
+      <li>
+        <PartnerCard logo={h4yLogo} name="Hockey 4 Youth">
+          We are working with Hockey 4 Youth to establish chapters at high schools, giving students
+          the chance to lead hockey accessibility initiatives in their own communities.
+        </PartnerCard>
+      </li>
+    </ul>
   </AboutSection>
 
   <!-- ============ CALL TO ACTION (not in the About Us dropdown) ============ -->
@@ -176,10 +192,16 @@ import IconCard from "../components/IconCard.astro";
     height: auto;
   }
 
-  /* --- Our Story --- */
+  /* --- Our Story: full width of the page (inside its margins), text one size up --- */
   .story {
     display: grid;
     gap: var(--space-4);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); /* 17px on phones up to 19px */
+    line-height: 1.7; /* a little extra room, since the lines are long */
+  }
+
+  .story p {
+    max-width: none; /* lift the usual ~68-character limit on paragraphs */
   }
 
   /* --- How We Work: one card per row on phones, two across from tablets up --- */
@@ -227,6 +249,12 @@ import IconCard from "../components/IconCard.astro";
   .stat-label {
     color: var(--charcoal);
     text-wrap: balance;
+  }
+
+  /* --- Partnerships: one partner per row --- */
+  .partners {
+    display: grid;
+    gap: var(--space-5);
   }
 
   /* --- Call to action --- */
